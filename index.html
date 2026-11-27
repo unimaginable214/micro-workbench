@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>医学微生物学 · 学习工作台</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="微生物">
+<meta name="description" content="病原速查、鉴别表、间隔重复记忆卡、随机自测与错题本，离线可用。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <div class="brand">
+      <h1>医学微生物学</h1>
+      <p>学习工作台 · 离线版</p>
+    </div>
+    <nav class="nav">
+      <button data-view="overview" class="on"><span class="ico">◎</span>总览</button>
+      <button data-view="lookup"><span class="ico">⌕</span>病原速查</button>
+      <button data-view="tables"><span class="ico">▤</span>鉴别表</button>
+      <button data-view="cards"><span class="ico">▭</span>记忆卡</button>
+      <button data-view="quiz"><span class="ico">✓</span>自测</button>
+      <button data-view="wrong"><span class="ico">✗</span>错题本</button>
+    </nav>
+    <div class="side-foot">
+      进度存在本机浏览器里，不上传。<br>
+      快捷键：记忆卡按 <b>空格</b> 翻面，<b>1/2/3</b> 评分。
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- 总览 -->
+    <section class="view on" id="view-overview">
+      <div class="page-head">
+        <h2>总览</h2>
+        <span class="hint">先把条目过一遍，再用记忆卡和自测把短处补上。</span>
+      </div>
+
+      <div class="card streak-card" style="margin-bottom:14px">
+        <div class="streak-main">
+          <div class="streak-num"><span id="streak-num">0</span><small>天</small></div>
+          <div class="streak-side">
+            <div class="streak-label">连续打卡</div>
+            <div class="streak-hint" id="streak-hint"></div>
+            <div class="streak-dots" id="streak-dots"></div>
+          </div>
+        </div>
+        <button class="btn" id="checkin-btn">今天打卡</button>
+      </div>
+
+      <div class="grid c3" style="margin-bottom:14px">
+        <div class="card stat"><span class="n" id="stat-total">0</span><span class="k">知识条目</span></div>
+        <div class="card stat"><span class="n" id="stat-seen">0</span><span class="k">已过一遍</span></div>
+        <div class="card stat"><span class="n" id="stat-mastered">0</span><span class="k">熟练（Lv.3 以上）</span></div>
+        <div class="card stat"><span class="n" id="stat-due">0</span><span class="k">待复习卡片</span></div>
+        <div class="card stat"><span class="n" id="stat-acc">—</span><span class="k">自测正确率</span></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px">
+          <span>熟练度</span>
+        </div>
+        <div class="bar" style="margin-bottom:10px"><i id="bar-mastered" style="width:0"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px">
+          <span>覆盖率</span>
+        </div>
+        <div class="bar"><i id="bar-seen" style="width:0"></i></div>
+      </div>
+
+      <div class="grid c2">
+        <div class="card">
+          <p class="tbl-title">分类分布</p>
+          <table id="cat-table">
+            <thead><tr><th>类别</th><th>条目</th><th>占比</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <p class="tbl-title">最近的错题</p>
+          <div id="recent-wrong"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn ghost small" id="export">导出进度</button>
+        <label class="btn ghost small" style="cursor:pointer">
+          导入进度
+          <input type="file" id="import-file" accept="application/json" hidden>
+        </label>
+        <span style="color:var(--muted);font-size:13px">换电脑时靠这个搬进度。</span>
+      </div>
+    </section>
+
+    <!-- 病原速查 -->
+    <section class="view" id="view-lookup">
+      <div class="page-head">
+        <h2>病原速查</h2>
+        <span class="hint">按名字、英文、疾病、培养特点都能搜。</span>
+      </div>
+      <div class="tools">
+        <input type="search" id="search" placeholder="搜病原名 / 英文 / 疾病 / 关键词…">
+        <select id="cat-filter"></select>
+        <span style="align-self:center;color:var(--muted);font-size:13px" id="list-count"></span>
+      </div>
+      <div class="split">
+        <div class="card list" id="list"></div>
+        <div class="card" id="detail"></div>
+      </div>
+    </section>
+
+    <!-- 鉴别表 -->
+    <section class="view" id="view-tables">
+      <div class="page-head">
+        <h2>鉴别表</h2>
+        <span class="hint">考场上最容易混的几组，横向对比记。</span>
+      </div>
+      <div id="tables"></div>
+    </section>
+
+    <!-- 记忆卡 -->
+    <section class="view" id="view-cards">
+      <div class="page-head">
+        <h2>记忆卡</h2>
+        <span class="hint">点卡片翻面，然后老实评分——评高了它就再也不来找你。</span>
+      </div>
+      <div id="card-area">
+        <div class="flash" id="flash">
+          <div class="flash-inner">
+            <div class="face">
+              <div class="q" id="card-front-sub"></div>
+              <div class="t" id="card-front-title"></div>
+              <div class="q">（点击翻面）</div>
+            </div>
+            <div class="face back">
+              <div class="q">要点</div>
+              <div class="t" id="card-back-title"></div>
+              <div class="q" id="card-back-body" style="font-size:15px;line-height:1.8"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <span style="color:var(--muted);font-size:13px" id="card-meta"></span>
+        </div>
+        <div class="grade" id="grade-row" style="visibility:hidden">
+          <button class="btn ghost" data-g="again">不会（1）</button>
+          <button class="btn ghost" data-g="hard">模糊（2）</button>
+          <button class="btn" data-g="good">会了（3）</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 自测 -->
+    <section class="view" id="view-quiz">
+      <div class="page-head">
+        <h2>自测</h2>
+        <span class="hint">每轮随机十题，答错自动进错题本。</span>
+      </div>
+      <div class="card">
+        <button class="btn" id="quiz-start">开始一轮（10 题）</button>
+        <div id="quiz-body" style="display:none">
+          <div class="progress-line">
+            <span id="quiz-progress"></span>
+            <div class="bar" style="flex:1"><i id="quiz-bar" style="width:0"></i></div>
+          </div>
+          <div class="qbox" id="quiz-q"></div>
+          <div id="quiz-opts"></div>
+          <div id="quiz-explain"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 错题本 -->
+    <section class="view" id="view-wrong">
+      <div class="page-head">
+        <h2>错题本</h2>
+        <button class="btn ghost small" id="wrong-clear">清空</button>
+      </div>
+      <div class="card" id="wrong-list"></div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
