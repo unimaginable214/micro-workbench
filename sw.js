@@ -1,6 +1,6 @@
 /* 医学微生物学工作台 · Service Worker
    shell 预缓存 + 优先读缓存，后台顺手更新。改版本号即可让旧缓存失效。 */
-const VERSION = 'mm-wb-v4';
+const VERSION = 'mm-wb-v5';
 const CACHE = VERSION;
 
 const ASSETS = [
