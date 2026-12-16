@@ -133,7 +133,9 @@ body {
   .streak-num { font-size: 38px; }
   .streak-dots { gap: 5px; margin-top: 6px; }
   .dot { width: 24px; height: 24px; border-radius: 7px; font-size: 11px; }
-  .streak-card > .btn { width: 100%; }
+  .streak-card > .btn, .streak-actions { width: 100%; }
+  .streak-actions { display: flex; gap: 8px; }
+  .streak-actions > .btn { flex: 1; }
   .flash { height: 260px; }
   .face { padding: 20px; }
   .face .t { font-size: 19px; }
@@ -286,6 +288,8 @@ tbody tr:hover { background: var(--accent-soft); }
 
 /* 打卡 */
 .streak-card { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.streak-actions { display: flex; align-items: center; gap: 8px; }
+.streak-actions .btn[hidden] { display: none; }
 .streak-main { display: flex; align-items: center; gap: 22px; }
 .streak-num { display: flex; align-items: baseline; gap: 5px; font-size: 46px; font-weight: 700; line-height: 1; letter-spacing: -1.5px; color: var(--accent); }
 .streak-num small { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
