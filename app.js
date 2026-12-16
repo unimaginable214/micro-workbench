@@ -120,6 +120,26 @@
     const btn = $('#checkin-btn');
     btn.textContent = checkedToday ? '今天已打卡' : '今天打卡';
     btn.disabled = checkedToday;
+
+    // 最近三天还缺哪几天：缺了就显示“补签”按钮
+    const recent = [keyMinus(today, 2), keyMinus(today, 1), today];
+    const missing = recent.filter((k) => !set.has(k));
+    const fix = $('#checkin-fix');
+    if (fix) {
+      fix.hidden = missing.length === 0;
+      fix.textContent = missing.length === 3 ? '补签三天' : `补签缺的 ${missing.length} 天`;
+    }
+  }
+
+  function doFixCheckin() {
+    const today = todayKey();
+    const recent = [keyMinus(today, 2), keyMinus(today, 1), today];
+    const set = new Set(state.checkins);
+    recent.forEach((k) => set.add(k));
+    state.checkins = Array.from(set).sort();
+    save();
+    renderCheckin();
+    toast(`已补签，连续打卡 ${streakInfo().n} 天`);
   }
 
   function doCheckin() {
@@ -465,6 +485,8 @@
   renderLookup();
   renderOverview();
   $('#checkin-btn').addEventListener('click', doCheckin);
+  const fixBtn = $('#checkin-fix');
+  if (fixBtn) fixBtn.addEventListener('click', doFixCheckin);
 
   const initial = (location.hash || '').replace(/^#/, '');
   show(views.includes(initial) ? initial : 'overview');
